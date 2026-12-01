@@ -742,7 +742,7 @@ int corax_utree_binary_patristic_distances(corax_unode_t *root, unsigned int tip
                           &trav_size))
   {
     corax_set_error(CORAX_ERROR_INVALID_TREE, "Error traversing utree");
-    return CORAX_FAILURE;
+    goto failure;
   }
 
   assert(trav_size == n_nodes);
@@ -761,7 +761,7 @@ int corax_utree_binary_patristic_distances(corax_unode_t *root, unsigned int tip
     unsigned int *state = malloc(sizeof(unsigned int) * tip_count);
     if (!state) {
       corax_set_error(CORAX_ERROR_MEM_ALLOC, "could not allocate scratch space");
-      return CORAX_FAILURE;
+      goto failure;
     }
 
     memset(state, -1, sizeof(unsigned int) * tip_count);
@@ -890,4 +890,8 @@ int corax_utree_binary_patristic_distances(corax_unode_t *root, unsigned int tip
   free(third_child_subtree);
 
   return CORAX_SUCCESS;
+
+failure:
+  if (travbuffer) free(travbuffer);
+  return CORAX_FAILURE;
 }
