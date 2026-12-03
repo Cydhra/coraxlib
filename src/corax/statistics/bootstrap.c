@@ -52,6 +52,8 @@ void compress_resample_vector(const double *const uncompressed_vector,
         compressed_vector[i] = 0;
         for (unsigned int j = 0; j < site_weights[i]; ++j)
             compressed_vector[i] += uncompressed_vector[pos++];
+
+        compressed_vector[i] /= site_weights[i];
     }
 }
 
@@ -260,10 +262,20 @@ CORAX_EXPORT int corax_RELL_bootstrap(corax_random_state *rstate,
         }
 
         for (unsigned int id_tree = 0; id_tree < num_trees; id_tree++) {
-            double likelihood = 0.0;
-            for (unsigned int id_site = 0; id_site < num_sites_compressed; id_site++) {
-                // trees_persite_lnl are already multiplied with the msa weights, so we have to divide the original weight out
-                likelihood += compressed_weights[id_site] * trees_persite_lnl[id_tree][id_site] / site_weights[id_site];
+            // manually loop unroll to eliminate self-dependency of likelihood variable
+            double acc[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+            unsigned int id_site = 0;
+            for (; id_site + 8 <= num_sites_compressed; id_site += 8) {
+                for (unsigned int k = 0; k < 8; k++) {
+                    acc[k] += compressed_weights[id_site + k] * trees_persite_lnl[id_tree][id_site + k];
+                }
+            }
+            // ReSharper disable CppRedundantParentheses
+            double likelihood = ((acc[0] + acc[1]) + (acc[2] + acc[3])) + ((acc[4] + acc[5]) + (acc[6] + acc[7]));
+
+            // collect the left-over if present
+            for (; id_site < num_sites_compressed; id_site++) {
+                likelihood += compressed_weights[id_site] * trees_persite_lnl[id_tree][id_site];
             }
 
             (*replicates)[id_tree * num_replicates + replicate] += likelihood / scale;
