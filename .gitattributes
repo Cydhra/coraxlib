@@ -1,0 +1,6 @@
+# Normalise all text files to LF in the repository and in every working tree,
+# regardless of the client's core.autocrlf setting.
+* text=auto eol=lf
+
+# Expected outputs of the Windows regression tests are stored with CRLF on purpose
+test/regression/out/*.exe.out -text
