@@ -24,7 +24,7 @@ const double EPS = 1E-16;
  * signed distance with curvature correction under the null model).
  * This transforms the observed frequency into a linear parameter within the AU null model.
  */
-double compute_distance(const double bp) {
+static double compute_distance(const double bp) {
     return -normal_quantile(bp);
 }
 
@@ -50,13 +50,13 @@ double compute_distance(const double bp) {
  * If the determinant of the hessian is zero (the function is at a degenerate critical point), d and c are initialized
  * to 0 and CORAX_SUCCESS is returned.
  */
-int fit_parameters_wls(const double *const bootstrap_counts,
-                       const double *const scales,
-                       const double *const scale_roots,
-                       const unsigned int *const num_replicates,
-                       const unsigned int num_scales,
-                       int *df,
-                       double *d, double *c) {
+static int fit_parameters_wls(const double *const bootstrap_counts,
+                              const double *const scales,
+                              const double *const scale_roots,
+                              const unsigned int *const num_replicates,
+                              const unsigned int num_scales,
+                              int *df,
+                              double *d, double *c) {
     double *alloc = malloc(sizeof(double) * num_scales * 2);
     if (!alloc) {
         return CORAX_FAILURE;
@@ -156,8 +156,8 @@ double likelihood(const double d, const double c, const double scale_root) {
  * @param grad_c out-parameter for the partial derivative for c
  * @param df degrees of freedom, i.e., how many summands are not zero
  */
-void gradient(const NewtonOptimizer *const instance, const double d, const double c, double *grad_d, double *grad_c,
-              int *df) {
+static void gradient(const NewtonOptimizer *const instance, const double d, const double c, double *grad_d, double *grad_c,
+                     int *df) {
     *grad_d = 0.0;
     *grad_c = 0.0;
     *df = 0;
@@ -190,8 +190,8 @@ void gradient(const NewtonOptimizer *const instance, const double d, const doubl
  * @param hess_cd out-parameter for the partial derivative with respect to c and d
  * @param hess_cc out-parameter for the partial derivative with respect to c squared
  */
-void hessian(const NewtonOptimizer *const instance, const double d, const double c,
-             double *hess_dd, double *hess_cd, double *hess_cc) {
+static void hessian(const NewtonOptimizer *const instance, const double d, const double c,
+                    double *hess_dd, double *hess_cd, double *hess_cc) {
     *hess_cc = 0.0;
     *hess_cd = 0.0;
     *hess_dd = 0.0;
@@ -232,8 +232,8 @@ void hessian(const NewtonOptimizer *const instance, const double d, const double
  * @param df out-parameter for the degrees of freedom during analysis. If this drops below 0.0, the problem is
  *           degenerate.
  */
-void fit_parameters_newton(const NewtonOptimizer *const instance,
-                           double *d, double *c, double *error, double *p_value, int *df) {
+static void fit_parameters_newton(const NewtonOptimizer *const instance,
+                                  double *d, double *c, double *error, double *p_value, int *df) {
     double prev_d = *d, prev_c = *c;
     int prev_df = 0;
 
