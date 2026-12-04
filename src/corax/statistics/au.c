@@ -126,7 +126,7 @@ math_fail:
  * One instance of the Newton-Raphson optimizer used in the AU test.
  * It optimizes a two-dimensional parameter, and is thus different from the standard optimizer in coraxlib.
  */
-typedef struct _NewtonOptimizer {
+typedef struct s_NewtonOptimizer {
     const double *bootstrap_counts;
     const double *scales;
     const double *scale_roots;
