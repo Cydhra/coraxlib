@@ -286,7 +286,10 @@ CORAX_EXPORT int corax_au_p_value(double **const replicates,
                                   const unsigned int *const num_replicates,
                                   const unsigned int num_scales,
                                   const double initial_threshold,
-                                  double *d, double *c, double *p_value) {
+                                  double *d,
+                                  double *c,
+                                  double *p_value,
+                                  double *error) {
     double *alloc = malloc(sizeof(double) * num_scales * 2);
     double *counts = alloc;
     double *roots = alloc + num_scales;
@@ -301,7 +304,7 @@ CORAX_EXPORT int corax_au_p_value(double **const replicates,
     }
 
     double threshold = initial_threshold, last_threshold = 0.0, target_threshold = 0.0;
-    double error, last_error = 0.0, last_p_value = 0.0;
+    double last_error = 0.0, last_p_value = 0.0;
     int df, last_df = -1;
 
     // initialize optimizer
@@ -321,7 +324,7 @@ CORAX_EXPORT int corax_au_p_value(double **const replicates,
         if (status == CORAX_SUCCESS) {
             optimizer.bootstrap_counts = counts;
 
-            fit_parameters_newton(&optimizer, d, c, &error, p_value, &df);
+            fit_parameters_newton(&optimizer, d, c, error, p_value, &df);
         } else if (status == AU_MATH_ERROR) {
             // p value and error stay the same as in previous iteration, because we ran into an error condition
             // (which is df < 2)
@@ -359,7 +362,7 @@ CORAX_EXPORT int corax_au_p_value(double **const replicates,
 
         // update remaining parameters for checks next iteration
         last_p_value = *p_value;
-        last_error = error;
+        last_error = *error;
         last_df = df;
 
         // check whether we have reached the target threshold

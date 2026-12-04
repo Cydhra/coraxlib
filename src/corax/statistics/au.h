@@ -25,6 +25,7 @@ extern "C" {
  * @param d out-parameter for the signed distance parameter estimate
  * @param c out-parameter for the curvature estimate
  * @param p_value out-parameter for the AU p-value
+ * @param error out-parameter for the standard error of the newton fit
  *
  * @return CORAX_SUCCESS if the AU test completed successfully, AU_MATH_ERROR if no bias correction was found to
  * stabilize the problem. The p_value parameter will be set in both cases.
@@ -38,7 +39,8 @@ CORAX_EXPORT int corax_au_p_value(double **replicates,
                                   double initial_threshold,
                                   double *d,
                                   double *c,
-                                  double *p_value);
+                                  double *p_value,
+                                  double *error);
 
 #ifdef __cplusplus
 } /* extern "C" */
