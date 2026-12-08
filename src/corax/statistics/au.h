@@ -26,6 +26,10 @@ extern "C" {
  * @param c out-parameter for the curvature estimate
  * @param p_value out-parameter for the AU p-value
  * @param error out-parameter for the standard error of the newton fit
+ * @param final_bp_bias optional out-parameter for the final bias added to the BP problem. If it is 0, the AU test
+ * was solved exactly, otherwise the result was biased by the minimal amount necessary to reach convergence. The bias
+ * expresses by how many likelihood units the BP score of the input tree had to be increased to find a stable p-value.
+ * If the bias is large, it is a good indication that the test should be repeated with increased replicate count.
  *
  * @return CORAX_SUCCESS if the AU test completed successfully, AU_MATH_ERROR if no bias correction was found to
  * stabilize the problem. The p_value parameter will be set in both cases.
@@ -40,7 +44,8 @@ CORAX_EXPORT int corax_au_p_value(double **replicates,
                                   double *d,
                                   double *c,
                                   double *p_value,
-                                  double *error);
+                                  double *error,
+                                  double *final_bp_bias);
 
 #ifdef __cplusplus
 } /* extern "C" */

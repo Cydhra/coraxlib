@@ -289,7 +289,8 @@ CORAX_EXPORT int corax_au_p_value(double **const replicates,
                                   double *d,
                                   double *c,
                                   double *p_value,
-                                  double *error) {
+                                  double *error,
+                                  double *final_bp_bias) {
     double *alloc = malloc(sizeof(double) * num_scales * 2);
     double *counts = alloc;
     double *roots = alloc + num_scales;
@@ -372,6 +373,7 @@ CORAX_EXPORT int corax_au_p_value(double **const replicates,
     }
 
     // if we are here, convergence has not been reached.
+    if (final_bp_bias) *final_bp_bias = target_threshold;
     free(alloc);
     return AU_MATH_ERROR;
 
@@ -380,6 +382,7 @@ alloc_error:
     return CORAX_FAILURE;
 
 converged:
+    if (final_bp_bias) *final_bp_bias = target_threshold;
     free(alloc);
     return CORAX_SUCCESS;
 }
