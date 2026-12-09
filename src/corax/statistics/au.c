@@ -304,6 +304,10 @@ CORAX_EXPORT int corax_au_p_value(double **const replicates,
         roots[s] = sqrt(scales[s]);
     }
 
+    // initialize p-value and error to sentinels in case it is never written due to immediate collapse of theory
+    *p_value = NAN;
+    *error = INFINITY;
+
     double threshold = initial_threshold, last_threshold = 0.0, target_threshold = 0.0;
     double last_error = 0.0, last_p_value = 0.0;
     int df, last_df = -1;
